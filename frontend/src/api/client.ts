@@ -133,7 +133,24 @@ export interface MeInfo {
   expires_at: string;
 }
 
-export const getMe = (): Promise<MeInfo> => request("/auth/me");
+export async function getMe(): Promise<MeInfo> {
+  const me = await request<MeInfo>("/auth/me");
+  if (me?.expires_at) {
+    _storeTokenExpiry(me.expires_at);
+  }
+  return me;
+}
+
+export interface OIDCStatus {
+  enabled: boolean;
+}
+
+export const getOidcStatus = (): Promise<OIDCStatus> => request("/auth/oidc/status");
+
+export function startOidcLogin(nextPath = "/"): void {
+  const params = new URLSearchParams({ next_path: nextPath });
+  window.location.assign(`${BASE}/auth/oidc/login?${params.toString()}`);
+}
 
 export async function changePassword(
   currentPassword: string,
@@ -822,3 +839,32 @@ export const disable2FA = (token: string): Promise<void> =>
     method: "POST",
     body: JSON.stringify({ token }),
   });
+
+// -- Quick Commands -------------------------------------------------------------
+
+export interface QuickCommand {
+  id: string;
+  label: string;
+  command: string;
+}
+
+export interface QuickCommandsResponse {
+  commands: QuickCommand[];
+}
+
+/** Fetch quick commands for a device from the server. */
+export async function getQuickCommands(deviceId: number): Promise<QuickCommand[]> {
+  const data = await request<QuickCommandsResponse>(`/quick_commands/${deviceId}`);
+  return data.commands;
+}
+
+/** Save quick commands for a device to the server. */
+export async function saveQuickCommands(
+  deviceId: number,
+  commands: QuickCommand[],
+): Promise<void> {
+  await request<void>(`/quick_commands/${deviceId}`, {
+    method: "PUT",
+    body: JSON.stringify({ commands }),
+  });
+}
