@@ -1,10 +1,10 @@
 # -- Stage 1: Build React frontend ---------------------------------------------
-FROM node:20-slim AS frontend-build
+FROM node:26-slim AS frontend-build
 
 WORKDIR /app/frontend
 
 COPY frontend/package*.json ./
-RUN npm ci --silent
+RUN npm install --global npm@12.2.3 && npm ci --silent
 
 COPY frontend/ ./
 RUN DOCKER_BUILD=1 npm run build

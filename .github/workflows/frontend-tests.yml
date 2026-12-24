@@ -2,11 +2,6 @@ name: Frontend Tests (reusable)
 
 on:
   workflow_call:
-    inputs:
-      node-version:
-        description: Node.js version to use
-        type: string
-        default: "20"
 
 jobs:
   frontend-tests:
@@ -15,14 +10,17 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7.0.1
 
-      - name: Set up Node.js ${{ inputs.node-version }}
-        uses: actions/setup-node@v4
+      - name: Set up Node.js 26
+        uses: actions/setup-node@v7
         with:
-          node-version: ${{ inputs.node-version }}
+          node-version: "26"
           cache: npm
           cache-dependency-path: frontend/package-lock.json
+
+      - name: Set up npm 12
+        run: npm install --global npm@12.2.3
 
       - name: Install dependencies
         working-directory: frontend
@@ -69,7 +67,7 @@ jobs:
         if: always()
         working-directory: frontend
         run: |
-          echo "## Frontend Test Coverage (Node ${{ inputs.node-version }})" >> "$GITHUB_STEP_SUMMARY"
+          echo "## Frontend Test Coverage (Node 26)" >> "$GITHUB_STEP_SUMMARY"
           echo "" >> "$GITHUB_STEP_SUMMARY"
           if [ -f coverage-output.txt ]; then
             echo '```' >> "$GITHUB_STEP_SUMMARY"
@@ -82,17 +80,17 @@ jobs:
 
       - name: Upload JUnit test results artifact
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7.0.1
         with:
-          name: frontend-junit-results-node${{ inputs.node-version }}
+          name: frontend-junit-results-node26
           path: frontend/reports/junit.xml
           retention-days: 30
 
       - name: Upload coverage report artifact
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7.0.1
         with:
-          name: frontend-coverage-node${{ inputs.node-version }}
+          name: frontend-coverage-node26
           path: frontend/coverage/
           retention-days: 14
 
@@ -103,7 +101,7 @@ jobs:
           files: |
             frontend/reports/junit.xml
             frontend/reports/npm-audit.xml
-          check_name: "Frontend Test Results (Node ${{ inputs.node-version }})"
+          check_name: "Frontend Test Results (Node 26)"
           comment_mode: always
           report_individual_runs: true
           github_token: ${{ github.token }}

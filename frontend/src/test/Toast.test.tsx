@@ -24,6 +24,7 @@ function ToastTrigger() {
       <button onClick={() => toast.success('Saved!')}>success</button>
       <button onClick={() => toast.error('Boom!')}>error</button>
       <button onClick={() => toast.info('Connecting...')}>info</button>
+      <button onClick={() => toast.info('Update ready', { label: 'Reload', onClick: () => {} })}>info-action</button>
     </>
   );
 }
@@ -65,6 +66,12 @@ describe('ToastProvider', () => {
     expect(screen.getByText('Connecting...')).toBeInTheDocument();
   });
 
+  it('renders action button when provided', async () => {
+    setup();
+    await userEvent.click(screen.getByText('info-action'));
+    expect(screen.getByRole('button', { name: 'Reload' })).toBeInTheDocument();
+  });
+
   it('applies the error border class for error toasts', async () => {
     const { container } = render(
       <ToastProvider>
@@ -97,14 +104,15 @@ describe('ToastProvider', () => {
   });
 
   it('removes the toast when the dismiss button is clicked', async () => {
-    setup();
+    const { container } = render(
+      <ToastProvider>
+        <ToastTrigger />
+      </ToastProvider>,
+    );
     await userEvent.click(screen.getByText('success'));
     expect(screen.getByText('Saved!')).toBeInTheDocument();
-    // The dismiss button is the X icon button inside the toast
-    const dismissBtns = screen.getAllByRole('button').filter(
-      (b) => !['success', 'error', 'info'].includes(b.textContent ?? ''),
-    );
-    await userEvent.click(dismissBtns[0]);
+    const dismissBtn = container.querySelector('button.text-slate-500') as HTMLButtonElement;
+    await userEvent.click(dismissBtn);
     expect(screen.queryByText('Saved!')).not.toBeInTheDocument();
   });
 
@@ -158,5 +166,60 @@ describe('ToastProvider', () => {
     act(() => { vi.advanceTimersByTime(2000); });
     expect(screen.queryByText('Boom!')).not.toBeInTheDocument(); // gone at 7s
     vi.useRealTimers();
+  });
+
+  it('handles timeout callback after manual dismiss without crashing', async () => {
+    vi.useFakeTimers();
+    const { container } = render(
+      <ToastProvider>
+        <ToastTrigger />
+      </ToastProvider>,
+    );
+    act(() => { fireEvent.click(screen.getByText('success')); });
+    expect(screen.getByText('Saved!')).toBeInTheDocument();
+
+    const dismissBtn = container.querySelector('button.text-slate-500') as HTMLButtonElement;
+    act(() => { fireEvent.click(dismissBtn); });
+    expect(screen.queryByText('Saved!')).not.toBeInTheDocument();
+
+    act(() => { vi.advanceTimersByTime(4000); });
+    expect(screen.queryByText('Saved!')).not.toBeInTheDocument();
+    vi.useRealTimers();
+  });
+
+  it('covers dismiss branch when timer entry is already missing', () => {
+    const timeoutCallbacks: Array<() => void> = [];
+    const setTimeoutSpy = vi
+      .spyOn(globalThis, 'setTimeout')
+      .mockImplementation(((cb: TimerHandler) => {
+        timeoutCallbacks.push(cb as () => void);
+        return 111 as unknown as ReturnType<typeof setTimeout>;
+      }) as unknown as typeof setTimeout);
+    const clearTimeoutSpy = vi.spyOn(globalThis, 'clearTimeout').mockImplementation(() => {});
+
+    const { container } = render(
+      <ToastProvider>
+        <ToastTrigger />
+      </ToastProvider>,
+    );
+    act(() => {
+      fireEvent.click(screen.getByText('success'));
+    });
+
+    const dismissBtn = container.querySelector('button.text-slate-500') as HTMLButtonElement;
+    act(() => {
+      fireEvent.click(dismissBtn);
+    });
+    expect(screen.queryByText('Saved!')).not.toBeInTheDocument();
+
+    // Simulate a stale timeout callback firing after the timer map entry was removed.
+    act(() => {
+      timeoutCallbacks[0]();
+    });
+    expect(screen.queryByText('Saved!')).not.toBeInTheDocument();
+    expect(clearTimeoutSpy).toHaveBeenCalled();
+
+    setTimeoutSpy.mockRestore();
+    clearTimeoutSpy.mockRestore();
   });
 });
