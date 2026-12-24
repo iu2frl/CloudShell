@@ -78,10 +78,10 @@ class TestTOTPService:
         assert TOTPService.verify_token(secret, "1234567") is False # Too long
         assert TOTPService.verify_token(secret, "abcdef") is False  # Letters
 
-    def test_verify_token_exceptions(self):
+    @pytest.mark.parametrize("secret", ["NOT_BASE32_#", "JBSWY3DP"])
+    def test_verify_token_exceptions(self, secret):
         """Verify that exceptions (e.g. from bad secrets) are handled gracefully."""
-        # A malformed secret that pyotp might crash on
-        assert TOTPService.verify_token("NOT_BASE32_#", "123456") is False
+        assert TOTPService.verify_token(secret, "123456") is False
 
     def test_verify_token_constant_time(self):
         """Verify timing is approximately constant regardless of format validation.
