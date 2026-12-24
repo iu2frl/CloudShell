@@ -3,7 +3,9 @@
 ## Prerequisites
 
 - Python 3.12+
-- Node.js 18+
+- Node.js 22.18+, 24, or 26+
+
+CI and Docker frontend builds use Node.js 26 and npm 12.2.3.
 
 ## Backend
 

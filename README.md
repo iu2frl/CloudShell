@@ -4,7 +4,7 @@
 
 [![License: GPL v3](https://img.shields.io/badge/license-GPL--v3-blue.svg)](https://github.com/iu2frl/CloudShell/blob/main/LICENSE)
 [![Python 3.12](https://img.shields.io/badge/python-3.12-yellow.svg)](https://www.python.org/)
-[![Node 18+](https://img.shields.io/badge/node-18%2B-green.svg)](https://nodejs.org/)
+[![Node 22.18+, 24, or 26+](https://img.shields.io/badge/node-22.18%2B%20%7C%2024%20%7C%2026%2B-green.svg)](https://nodejs.org/)
 [![React 18](https://img.shields.io/badge/react-18-61DAFB.svg?logo=react&logoColor=white)](https://react.dev/)
 [![Docker](https://img.shields.io/badge/docker-compose-2496ED.svg?logo=docker&logoColor=white)](https://docs.docker.com/compose/)
 
