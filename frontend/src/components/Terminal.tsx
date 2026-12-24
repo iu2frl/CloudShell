@@ -429,18 +429,18 @@ export function Terminal({ device }: TerminalProps) {
       {(quickCommands.length > 0 || showQuickEditor) && (
         <div className="border-x border-slate-700 bg-slate-900/70 px-2 py-2 space-y-2">
           {quickCommands.length > 0 && (
-            <div className="flex flex-wrap gap-1.5">
+            <div className="flex max-h-32 flex-wrap gap-1.5 overflow-y-auto">
               {quickCommands.map((item) => (
                 <button
                   key={item.id}
                   type="button"
-                  className="inline-flex items-center gap-1.5 rounded border border-slate-600 bg-slate-800 px-2.5 py-1 text-xs text-slate-200 hover:bg-slate-700 disabled:opacity-50"
+                  className="inline-flex max-w-full items-center gap-1.5 rounded border border-slate-600 bg-slate-800 px-2.5 py-1 text-left text-xs text-slate-200 hover:bg-slate-700 disabled:opacity-50"
                   onClick={() => runQuickCommand(item.command)}
                   disabled={connState !== "connected"}
                   title={item.command}
                 >
-                  <Send size={11} />
-                  {item.label}
+                  <Send size={11} className="shrink-0" />
+                  <span className="min-w-0 break-all">{item.label}</span>
                 </button>
               ))}
             </div>
@@ -469,7 +469,7 @@ export function Terminal({ device }: TerminalProps) {
 
               <div className="space-y-1.5 max-h-48 overflow-y-auto pr-1">
                 {quickDrafts.map((item) => (
-                  <div key={item.id} className="grid grid-cols-[1fr_2fr_auto] gap-1.5 items-center">
+                  <div key={item.id} className="grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)_auto] gap-1.5 items-center">
                     <input
                       className="input !py-1.5 !text-xs"
                       placeholder="Label"

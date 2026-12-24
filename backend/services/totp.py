@@ -111,8 +111,8 @@ class TOTPService:
         if not token or len(token) != 6 or not token.isdigit():
             token = "000000"  # Dummy token for constant-time path
 
-        totp = pyotp.TOTP(secret)
         try:
+            totp = pyotp.TOTP(secret)
             return totp.verify(token, valid_window=window)
         except (ValueError, TypeError):  # pylint: disable=broad-except
             log.debug("TOTP verification failed for token")

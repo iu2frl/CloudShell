@@ -4,7 +4,7 @@
 
 [![License: GPL v3](https://img.shields.io/badge/license-GPL--v3-blue.svg)](https://github.com/iu2frl/CloudShell/blob/main/LICENSE)
 [![Python 3.12](https://img.shields.io/badge/python-3.12-yellow.svg)](https://www.python.org/)
-[![Node 18+](https://img.shields.io/badge/node-18%2B-green.svg)](https://nodejs.org/)
+[![Node 22.18+, 24, or 26+](https://img.shields.io/badge/node-22.18%2B%20%7C%2024%20%7C%2026%2B-green.svg)](https://nodejs.org/)
 [![React 18](https://img.shields.io/badge/react-18-61DAFB.svg?logo=react&logoColor=white)](https://react.dev/)
 [![Docker](https://img.shields.io/badge/docker-compose-2496ED.svg?logo=docker&logoColor=white)](https://docs.docker.com/compose/)
 
@@ -48,7 +48,7 @@ Supports connections audit:
 - **FTP/FTPS file manager**: same convenient web-based file operations over plain FTP or explicit FTPS (AUTH TLS).
 - **Recursive FTP delete**: securely remove entire directories and their contents in one action, with confirmation prompts to prevent accidents.
 - **Configuration import/export**: easily import and export device configurations in standard JSON format.
-- **Quick commands**: define up to 8 per-terminal one-click buttons that instantly send a preset command to the active SSH session, persisted across page reloads.
+- **Quick commands**: define up to 32 per-terminal one-click buttons that instantly send a preset command to the active SSH session, persisted across page reloads. Buttons wrap and scroll when needed.
 - **Progressive Web App (PWA)**: install CloudShell on desktop/mobile with offline-ready cached frontend assets and automatic service worker updates.
 
 Please note: all sessions are initiated on the server side and not the client.

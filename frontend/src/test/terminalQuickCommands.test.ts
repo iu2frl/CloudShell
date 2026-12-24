@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  MAX_QUICK_COMMANDS,
   buildQuickCommandsStorageKey,
   normalizeQuickCommands,
   parseQuickCommands,
@@ -23,15 +22,16 @@ describe("terminalQuickCommands", () => {
   });
 
   it("drops duplicate ids and enforces max command count", () => {
-    const many = Array.from({ length: MAX_QUICK_COMMANDS + 4 }, (_, idx) => ({
+    const many = Array.from({ length: 33 }, (_, idx) => ({
       id: `id-${idx}`,
       label: `label-${idx}`,
       command: `echo ${idx}`,
     }));
-    many.push({ id: "id-1", label: "duplicate", command: "echo duplicate" });
+    many.splice(2, 0, { id: "id-1", label: "duplicate", command: "echo duplicate" });
 
     const normalized = normalizeQuickCommands(many);
-    expect(normalized).toHaveLength(MAX_QUICK_COMMANDS);
+    expect(normalized).toHaveLength(32);
+    expect(normalized[31].id).toBe("id-31");
     expect(normalized[1].id).toBe("id-1");
   });
 
