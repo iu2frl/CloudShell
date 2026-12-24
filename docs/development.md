@@ -123,6 +123,8 @@ These paths are listed in `.gitignore` and are never committed.
 
 Every pull request and every push to `main` / `dev` runs the full suite via
 `.github/workflows/ci.yml` → `.github/workflows/unit-tests.yml`.
+The backend unit and API integration jobs use uv to install `requirements.txt`
+in a virtual environment. Local setup and Docker builds can still use pip.
 
 What you see on each PR:
 
