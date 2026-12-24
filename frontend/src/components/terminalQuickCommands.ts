@@ -4,7 +4,7 @@ export interface QuickCommand {
   command: string;
 }
 
-export const MAX_QUICK_COMMANDS = 8;
+export const MAX_QUICK_COMMANDS = 32;
 const MAX_LABEL_LENGTH = 24;
 const MAX_COMMAND_LENGTH = 160;
 
